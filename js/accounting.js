@@ -46,10 +46,7 @@ const add = (obj, key, v) => { obj[key] = (obj[key] || 0) + v; };
 export function aggregateHoldings({ onchain = [], state, prices, eurUsd }) {
   const items = [
     ...onchain,
-    ...(state.dualLedger || []).map(p => ({ symbol: p.asset, amount: p.amount, network: 'BSC', wallet: '0xB939…86f2', custody: 'ledger', category: 'dual' })),
-    ...(state.dualDebtLedger > 0 ? [{ symbol: 'variableDebtUSDT', amount: state.dualDebtLedger, network: 'BSC', wallet: '0xB939…86f2', custody: 'ledger' }] : []),
-    ...(state.dualBnb || []).map(p => ({ symbol: p.asset, amount: p.amount, network: 'BSC', wallet: '0x34bC…890f', custody: 'metamask', category: 'dual' })),
-    ...(state.dualDebtBnb > 0 ? [{ symbol: 'variableDebtUSDT', amount: state.dualDebtBnb, network: 'BSC', wallet: '0x34bC…890f', custody: 'metamask' }] : []),
+    ...(state.dualInvestment || []).map(x => ({ symbol: x.symbol, amount: x.amount, network: x.network, wallet: x.wallet === 'bnb' ? '0x34bC…890f' : '0xB939…86f2', custody: x.custody, category: 'dual' })),
     ...(state.manualAssets || []).map(x => ({ symbol: x.symbol, amount: x.amount, network: x.network, wallet: 'Manual', custody: x.custody, ...(x.category ? { category: x.category } : {}) })),
     ...(state.openOrders || []).map(x => ({ symbol: x.symbol, amount: x.amount, network: x.network, wallet: x.where || 'Órdenes abiertas', custody: x.custody, category: 'ordenes' })),
     ...Object.entries(state.cex).map(([symbol, amount]) => ({ symbol, amount, network: 'CEX', custody: 'exchange', category: 'libre' })),
