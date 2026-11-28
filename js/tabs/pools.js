@@ -16,6 +16,42 @@ function marginText(r) {
   return `Posición en el rango: <b>${pct(at, 0)}</b> (0% = mínimo · 100% = máximo)<br>Margen hasta el mínimo: <b>−${p((1 - lower / current) * 100)}</b> · hasta el máximo: <b>+${p((upper / current - 1) * 100)}</b>`;
 }
 
+// Resumen de pools cerrados: datos manuales de apertura y cierre en poolEntries (data/manual.js)
+const dayMs = 864e5;
+function closedCard(ctx, positions, source) {
+  const entries = Object.entries(ctx.state?.poolEntries || {});
+  const closed = entries.filter(([, e]) => e.closeDate).map(([id, e]) => {
+    const days = Math.max(1, Math.round((Date.parse(e.closeDate) - Date.parse(e.date)) / dayMs));
+    const final = e.closeValue ?? 0, res = final - e.invested, resPct = res / e.invested * 100;
+    const [s0 = '', s1 = ''] = e.pair.split('/').map(x => x.trim());
+    return { id, e, days, final, res, resPct, annual: resPct * 365 / days, s0, s1 };
+  }).sort((a, b) => b.e.closeDate.localeCompare(a.e.closeDate));
+  // entradas sin posición abierta y sin datos de cierre (solo si la lectura de pools está completa)
+  const complete = !['none', 'partial', 'file'].includes(source);
+  const open = new Set(positions.map(p => p.id));
+  const pending = complete ? entries.filter(([id, e]) => !e.closeDate && !open.has(id)).map(([id]) => id) : [];
+
+  const tok = (a, b, sym) => `${a == null ? '—' : qty(a)} → ${b == null ? '—' : qty(b)}${sym ? ` ${esc(sym)}` : ''}`;
+  const tot = closed.reduce((t, c) => ({ inv: t.inv + c.e.invested, fin: t.fin + c.final }), { inv: 0, fin: 0 });
+  const totRes = tot.fin - tot.inv;
+  return `<div class="card">
+    <h2 class="mb-1 font-semibold">Pools cerrados</h2>
+    <p class="label mb-3">Resumen entre apertura y cierre con los datos manuales de <b>poolEntries</b>. Resultado = valor final − valor inicial (el valor final debe incluir las comisiones cobradas).</p>
+    ${closed.length ? `<div class="scroll-x"><table class="tbl"><thead><tr><th>Pool</th><th>Apertura → Cierre</th><th class="r">Días</th><th class="r">Inicial (USD)</th><th class="r">Final (USD)</th><th class="r">Resultado</th><th class="r">Tokens inicial → final</th></tr></thead><tbody>
+      ${closed.map(c => `<tr>
+        <td><div class="font-medium">${esc(c.e.pair || c.id)}</div><div class="label">id <span class="num">${esc(c.id)}</span></div></td>
+        <td class="num">${esc(c.e.date)}<br>${esc(c.e.closeDate)}</td>
+        <td class="num r">${c.days} d</td>
+        <td class="num r">${usd(c.e.invested)}</td>
+        <td class="num r">${c.e.closeValue == null ? '—' : usd(c.final)}</td>
+        <td class="num r ${cls(c.res)}">${c.e.closeValue == null ? '—' : `${usd(c.res)}<br>${pct(c.resPct, 2)} · ${pct(c.annual, 1)} anual`}</td>
+        <td class="num r">${tok(c.e.ini[0], c.e.fin[0], c.s0)}<br>${tok(c.e.ini[1], c.e.fin[1], c.s1)}</td></tr>`).join('')}
+      <tr class="font-semibold"><td>Total (${closed.length})</td><td></td><td></td><td class="num r">${usd(tot.inv)}</td><td class="num r">${usd(tot.fin)}</td><td class="num r ${cls(totRes)}">${usd(totRes)}<br>${pct(tot.inv ? totRes / tot.inv * 100 : 0, 2)}</td><td></td></tr>
+    </tbody></table></div>` : '<p class="label">Aún no hay pools cerrados. Para registrar uno, añade a su línea de <b>poolEntries</b> en data/manual.js: <code>pair</code>, <code>closeDate</code>, <code>closeValue</code>, <code>c0</code> y <code>c1</code>.</p>'}
+    ${pending.length ? `<p class="label mt-3">Entradas sin posición abierta ni datos de cierre: ${pending.map(id => `<span class="num">${esc(id)}</span>`).join(', ')}. Si ya las cerraste, añade los datos de cierre.</p>` : ''}
+  </div>`;
+}
+
 export function render(ctx) {
   last = ctx;
   const { positions, source, fetchedAt, warnings } = ctx.market.pools;
@@ -61,7 +97,8 @@ export function render(ctx) {
           <div class="num mt-3 text-sm">${marginText(s.range)}</div>` : '<div class="label">Esta posición no tiene rango (pool V2) o no hay posiciones.</div>'}</div>
       <div class="card"><h2 class="mb-4 font-semibold">Exposición por activo</h2>
         ${Object.keys(expo).length ? donut(Object.entries(expo).map(([label, value], i) => ({ label, value, color: COLORS[i % 6] }))) : '<div class="label">Sin datos</div>'}</div>
-    </div>`;
+    </div>
+    ${closedCard(ctx, positions, source)}`;
 
   const tb = root.querySelector('tbody');
   if (tb) tb.onclick = e => { const tr = e.target.closest('tr'); if (tr) { sel = +tr.dataset.i; render(last); } };
