@@ -7,11 +7,13 @@ export const MANUAL = {
   // 1) Fondos en exchanges: cantidad de cada activo (EUR en euros)
   cex: { BTC: 0.03882023, ETH: 0, BNB: 4.01314444, USDC: 514.14, USDT: 0, EUR: 0, NEXO: 260.03, OKB: 2.19 },
 
-  // 2) Dual Investment (red BSC): cantidad de cada activo y deuda en USDT
-  dualLedger: { BTCB: 0.00107291, ETH: 0, BNB: 0, USDT: 0, where: 'Prueba'  },
-  dualDebtLedger: 0,
-  dualBnb: { BTCB: 0.00069912, ETH: 0, BNB: 0, USDT: 0 },
-  dualDebtBnb: 0,
+    // 2) Dual Investment (red BSC). Una línea por activo.
+  //    wallet: 'ledger' (Metamask Ledger) o 'bnb' (Metamask BNB) · where: texto libre opcional
+  //    network: 'BSC' por defecto · custody: 'ledger' si wallet es 'ledger', 'metamask' si es 'bnb'
+  dualInvestment: [
+    { symbol: 'BTCB', amount: 0.00069912, wallet: 'bnb', where: '12/25/2026, 72K, 50 USDT deuda' },
+    { symbol: 'BTCB', amount: 0.00107291, wallet: 'ledger', where: '11/24/2026 Vencida, 72K, 76,70 USDT deuda' },
+  ],
 
   // 3) SKY en staking (cantidad)
   skyStaking: 3679.08,
