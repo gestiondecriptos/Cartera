@@ -1,16 +1,15 @@
 import { loadMarketData, loadBtcLedger, loadHistory, loadStakingApr, loadBtcEurHistory, btcFixedPricesText, fixedBtcHistory } from './data.js';
-import { manualFileText } from './manualtext.js';
 import { discoverEvmTokens } from './chains.js';
 import * as store from './store.js';
-import { aggregateHoldings, fundPrice, computeDcaTable } from './accounting.js';
-import { DUAL_ASSETS, CEX_ASSETS, WALLETS } from './config.js';
-import { short, esc } from './format.js';
+import { aggregateHoldings, fundPrice } from './accounting.js';
+import { CEX_ASSETS, WALLETS } from './config.js';
+import { esc } from './format.js';
 import * as pools from './tabs/pools.js';
 import * as staking from './tabs/staking.js';
 import * as bitcoin from './tabs/bitcoin.js';
 import * as home from './tabs/home.js';
-import * as metrics from './tabs/metrics.js';
-import { initChartTips, axisChart } from './charts.js';
+import * as participaciones from './tabs/participaciones.js';
+import { initChartTips } from './charts.js';
 
 const $ = s => document.querySelector(s);
 const fmt = (n, o) => n.toLocaleString('es-ES', o);
@@ -32,7 +31,7 @@ function showTab(id) {
   tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
   document.querySelectorAll('.tab-panel').forEach(p => (p.hidden = p.id !== `tab-${id}`));
   history.replaceState(null, '', `#${id}`);
-  if (id === 'metricas') metrics.ensure(); // las métricas se descargan al abrir la pestaña
+  if (id === 'metricas') { const f = $('#metrics-frame'); if (f && !f.getAttribute('src')) f.setAttribute('src', f.dataset.src); } // web de métricas independiente: se carga al abrir la pestaña
   if (id === 'staking' && !aprTried) { aprTried = true; loadStakingApr().then(a => { aprLive = a; refresh(); }); } // APR de DefiLlama al abrir Staking
 }
 tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
@@ -55,16 +54,26 @@ function doRefresh() {
   const view = aggregateHoldings({ onchain: market.onchain, state, prices: market.prices, eurUsd: market.eurUsd });
   const shares = store.totalShares();
   const fund = fundPrice(view.totalUsd, market.eurUsd, shares);
-  const ctx = { view, state, market, ledger, history: historyData, btcEurHist, aprLive };
+  const ctx = { view, state, market, ledger, history: historyData, btcEurHist, aprLive, fund, shares };
+  headerPrice();
   // Si una pestaña falla, las demás siguen funcionando y se avisa en pantalla
   [['Inicio', () => renderInicio(view, fund, shares)],
    ['Inicio (gráficos)', () => home.render(ctx)],
-   ['Datos manuales', () => renderManual(state, view, fund, shares)],
+   ['Datos manuales', () => renderManual(state)],
+   ['Participaciones', () => participaciones.render(ctx)],
    ['Pools', () => pools.render(ctx)],
    ['Staking', () => staking.render(ctx)],
    ['Bitcoin', () => bitcoin.render(ctx)]].forEach(([name, fn]) => {
     try { fn(); } catch (e) { console.error(name, e); bootMsg(`Error en la pestaña «${name}»: ${e.message}`); }
   });
+}
+
+function headerPrice() {
+  const el = $('#hdr-btc'), p = market?.prices?.BTC?.usd;
+  if (!el || !(p > 0)) return;
+  const real = market.sources?.prices === 'live';
+  el.textContent = usd(p) + (real ? '' : ' *');
+  el.title = real ? 'Precio de Bitcoin en USD' : 'Precio no real (simulado o sin actualizar)';
 }
 
 function renderInicio(view, fund, shares) {
@@ -104,46 +113,9 @@ function renderInicio(view, fund, shares) {
 }
 
 /* ---------- Pestaña 6: datos manuales (solo lectura; se editan en data/manual.js) ---------- */
-let copyMap = {};
-
-function capitalCharts(movements) {
-  const movs = [...movements].filter(m => m.date).sort((a, b) => a.date.localeCompare(b.date));
-  if (!movs.length) return '<p class="label">Sin movimientos registrados.</p>';
-  const flow = m => (m.type === 'sub' ? -1 : 1) * m.qty * m.price;
-
-  // 1. Resumen anual: flujo neto por año (EUR), barras desde 0: entradas a la derecha, salidas a la izquierda
-  const byYear = {};
-  for (const m of movs) byYear[m.date.slice(0, 4)] = (byYear[m.date.slice(0, 4)] || 0) + flow(m);
-  const years = Object.keys(byYear).sort();
-  const maxAbs = Math.max(...years.map(y => Math.abs(byYear[y])), 1);
-  const annualHtml = `<div class="mb-1 flex justify-between text-[11px] text-slate-500"><span>← Salidas netas</span><span>Entradas netas →</span></div>`
-    + years.map(y => {
-      const v = byYear[y], w = Math.abs(v) / maxAbs * 50, txt = `${v >= 0 ? '+' : ''}${eur(v)}`;
-      return `<div class="mb-1.5 flex items-center gap-2 text-xs" data-tip="${esc(`<b>${y}</b><br><span class="num">${txt}</span>`)}">
-        <span class="num w-9 shrink-0">${y}</span>
-        <div class="relative h-5 flex-1"><div class="absolute inset-y-0 w-px bg-[#2d3142]" style="left:50%"></div>
-          <div class="absolute rounded-sm" style="top:2px;bottom:2px;${v >= 0 ? 'left:50%' : 'right:50%'};width:${w}%;background:${v >= 0 ? '#22c55e' : '#ef4444'}"></div></div>
-        <span class="num w-24 shrink-0 text-right ${cls(v)}">${txt}</span></div>`;
-    }).join('');
-
-  // 2. Flujo neto acumulado (EUR) con eje Y y valor al pasar el cursor
-  let acc = 0;
-  const pts = movs.map(m => { acc += flow(m); return [Date.parse(m.date), acc]; });
-  const cumHtml = `${axisChart({ series: [{ label: 'Neto aportado', color: '#38bdf8', pts }], kind: 'eur', zero: true })}
-    <div class="num mt-1 text-xs text-slate-400">Acumulado neto: <b class="text-[#e2e8f0]">${eur(acc)}</b></div>`;
-
-  return `<div class="space-y-4">
-    <div><h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Resumen anual (EUR)</h3>${annualHtml}</div>
-    <div><h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Flujo neto acumulado (EUR)</h3>${cumHtml}</div>
-  </div>`;
-}
-
-function renderManual(state, view, fund, shares) {
+function renderManual(state) {
   const err = store.loadError();
-  const positions = market.pools?.positions || [];
   const last = state.dca.at(-1);
-  const template = positions.map(p => `    '${p.id}': { date: '', invested: 0, a0: 0, a1: 0 },   // ${p.pair} (${p.protocol}, ${p.network})`).join('\n');
-  copyMap = { pools: template };
   const row = (k, v) => `<tr><td>${k}</td><td class="num r">${v}</td></tr>`;
 
   $('#manual-root').innerHTML = `
@@ -178,38 +150,8 @@ function renderManual(state, view, fund, shares) {
         ${row('Deuda registrada (última fila)', last ? usd(last.debt) : '—')}</tbody></table></div>
     </div>
   </div>
-
-  <div class="card">
-    <h2 class="mb-1 font-semibold">Ampliaciones y reducciones de capital</h2>
-    <p class="label mb-4">Base ${fmt(state.shares.base)} + ${state.shares.movements.length} movimientos = <b class="num">${fmt(shares, { maximumFractionDigits: 4 })}</b> participaciones · valor actual <b class="num">${usd(fund.usd)}</b> / <b class="num">${eur(fund.eur)}</b></p>
-    <div class="grid gap-6 lg:grid-cols-2">
-      <div class="scroll-x">
-        ${state.shares.movements.length ? `<table class="tbl"><thead><tr><th>Fecha</th><th>Tipo</th><th class="r">Partic.</th><th class="r">Precio (EUR)</th><th class="r">Total (EUR)</th></tr></thead><tbody>
-          ${state.shares.movements.map(m => {
-            const tot = (m.type === 'sub' ? -1 : 1) * m.qty * m.price;
-            return `<tr><td class="num">${esc(m.date)}</td><td>${m.type === 'sub' ? '<span class="neg">Reducción</span>' : '<span style="color:#22c55e">Ampliación</span>'}</td><td class="num r">${qty(m.qty)}</td><td class="num r">${eur(m.price)}</td><td class="num r ${cls(tot)}">${eur(tot)}</td></tr>`;
-          }).join('')}</tbody></table>` : '<p class="label">No hay ampliaciones ni reducciones registradas en data/manual.js.</p>'}
-      </div>
-      <div>${capitalCharts(state.shares.movements)}</div>
-    </div>
-  </div>
-
-  <div class="card"><h2 class="mb-2 font-semibold">Entradas de pools</h2>
-    <p class="label mb-3">Para calcular IL, tiempo y ROI, copia la línea de cada pool a <b>poolEntries</b> en <code>data/manual.js</code>.</p>
-    ${positions.length ? `<div class="scroll-x"><table class="tbl"><thead><tr><th>Pool</th><th>id</th><th>Entrada en el archivo</th></tr></thead><tbody>
-      ${positions.map(p => { const e = state.poolEntries[p.id]; return `<tr><td>${esc(p.pair)}<div class="label">${esc(p.protocol)} · ${esc(p.network)}</div></td><td class="num">${esc(p.id)}</td><td>${e ? `<span style="color:#22c55e">sí</span> · ${esc(e.date)} · ${usd(e.invested)}` : '<span class="label">falta</span>'}</td></tr>`; }).join('')}</tbody></table></div>
-      <button class="btn mt-3" data-copy="pools" type="button">Copiar líneas de todas las posiciones</button> <span id="copy-msg-pools" class="label ml-2"></span>` : '<p class="label">No hay posiciones de pools cargadas.</p>'}
-    ${Object.keys(state.poolEntries).some(id => !positions.some(p => p.id === id)) ? '<p class="label mt-3">Hay entradas en el archivo de pools que ya no existen (cerrados). Puedes borrar esas líneas.</p>' : ''}
-  </div>`;
+  `;
 }
-
-$('#manual-root').addEventListener('click', async e => {
-  const k = e.target.dataset.copy;
-  if (!k) return;
-  const msg = $('#copy-msg-' + k);
-  try { await navigator.clipboard.writeText(copyMap[k]); if (msg) msg.textContent = 'Copiado.'; }
-  catch { if (msg) msg.textContent = 'No se pudo copiar automáticamente: selecciona el texto y cópialo a mano.'; }
-});
 
 /* ---------- Arranque ---------- */
 initChartTips();
@@ -218,7 +160,7 @@ loadHistory().then(h => { historyData = h; refresh(); });
 btcEurHist = fixedBtcHistory();   // tabla fija al instante; el último año llega después
 loadBtcEurHistory().then(m => { btcEurHist = m; refresh(); });
 const manualP = store.load();
-loadMarketData(WALLETS.btc, m => { market = m; refresh(); }, manualP).then(m => { market = m; refresh(); });
+loadMarketData(WALLETS.btc, m => { market = m; headerPrice(); refresh(); }, manualP).then(m => { market = m; headerPrice(); refresh(); });
 loadBtcLedger(WALLETS.btc, list => { ledger = list; refresh(); });
 manualP.then(() => { manualReady = true; refresh(); });
 
