@@ -126,7 +126,7 @@ export function computeDcaTable(rows, btcPrice) {
  *  IL = valor actual de la posición − valor de mantener las cantidades iniciales (sin comisiones). Negativo = pérdida.
  */
 export function poolPerformance(p, e, now = Date.now()) {
-  if (!e) return null;
+  if (!e || e.closeDate) return null;
   const days = Math.max(1, (now - Date.parse(e.date)) / 864e5);
   const roiUsd = p.valueUsd + p.rewardsUsd - e.invested, roiPct = roiUsd / e.invested * 100;
   let ilUsd = null, ilPct = null;
