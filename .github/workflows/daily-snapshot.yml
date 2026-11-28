@@ -26,14 +26,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Leer resumen de ETFs
-        continue-on-error: true
-        timeout-minutes: 2
-        run: node scripts/etf.mjs
-      - name: Leer datos extra (Fear and Greed, Rainbow, liquidaciones)
-        continue-on-error: true
-        timeout-minutes: 3
-        run: node scripts/extra.mjs
       - name: Calcular y guardar el snapshot
         env:
           INCLUDE_PARTIAL: ${{ inputs.include_partial }}
@@ -43,7 +35,6 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/history.json
-          git add data/*.json || true
           git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
           git commit -m "Snapshot $(date -u +%F-%H%M)"
           git pull --rebase
