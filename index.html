@@ -14,13 +14,17 @@
   <header class="sticky top-0 z-10 border-b border-[#2d3142] bg-[#1a1b2e]">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4">
       <div class="flex items-center gap-2 py-3 font-semibold"><span class="text-[#f7931a]">₿</span> Dashboard Cripto</div>
-      <span id="data-badge" class="badge">cargando…</span>
+      <div class="flex items-center gap-3">
+        <span id="hdr-btc" class="num text-sm font-semibold text-[#f7931a]" title="Precio de Bitcoin en USD">—</span>
+        <span id="data-badge" class="badge">cargando…</span>
+      </div>
     </div>
     <nav class="mx-auto flex max-w-7xl overflow-x-auto px-2" role="tablist" aria-label="Secciones">
       <button class="tab" role="tab" data-tab="inicio">Inicio</button>
       <button class="tab" role="tab" data-tab="pools">Pools de liquidez</button>
       <button class="tab" role="tab" data-tab="staking">Staking</button>
       <button class="tab" role="tab" data-tab="bitcoin">Exclusivo Bitcoin</button>
+      <button class="tab" role="tab" data-tab="participaciones">Participaciones</button>
       <button class="tab" role="tab" data-tab="metricas">Métricas</button>
       <button class="tab" role="tab" data-tab="manual">Datos manuales</button>
     </nav>
@@ -73,13 +77,20 @@
       </div>
     </section>
 
-    <!-- 2 Pools, 3 Staking, 4 Bitcoin, 5 Métricas -->
+    <!-- 2 Pools, 3 Staking, 4 Bitcoin, 5 Participaciones, 6 Métricas (web independiente en un iframe) -->
     <section id="tab-pools" class="tab-panel space-y-4" role="tabpanel" hidden><div id="pools-root" class="space-y-4"></div></section>
     <section id="tab-staking" class="tab-panel space-y-4" role="tabpanel" hidden><div id="staking-root" class="space-y-4"></div></section>
     <section id="tab-bitcoin" class="tab-panel space-y-4" role="tabpanel" hidden><div id="bitcoin-root" class="space-y-4"></div></section>
-    <section id="tab-metricas" class="tab-panel space-y-4" role="tabpanel" hidden><div id="metrics-root" class="space-y-4"></div></section>
+    <section id="tab-participaciones" class="tab-panel space-y-4" role="tabpanel" hidden><div id="participaciones-root" class="space-y-4"></div></section>
+    <section id="tab-metricas" class="tab-panel space-y-2" role="tabpanel" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="label">Métricas de Bitcoin · web independiente</span>
+        <a class="label underline" href="https://gestiondecriptos.github.io/metricas-bitcoin/" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a>
+      </div>
+      <iframe id="metrics-frame" title="Métricas de Bitcoin" data-src="https://gestiondecriptos.github.io/metricas-bitcoin/" class="w-full rounded-lg border border-[#2d3142] bg-[#11131f]" style="height:calc(100vh - 200px);min-height:720px"></iframe>
+    </section>
 
-    <!-- 6. DATOS MANUALES -->
+    <!-- 7. DATOS MANUALES -->
     <section id="tab-manual" class="tab-panel space-y-4" role="tabpanel" hidden>
       <div id="manual-root" class="space-y-4"></div>
             <div class="card">
