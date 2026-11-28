@@ -149,7 +149,7 @@ export async function fetchPoolsOnchain(prices, ready) {
   const wallets = WALLETS.evm.filter(w => w.pools);
   const errs = [], positions = [];
   if (wallets.length) {
-    const entries = Object.keys(store.getState().poolEntries);
+    const entries = Object.entries(store.getState().poolEntries).filter(([, e]) => !e.closeDate).map(([id]) => id);
     let failedChains = 0, tried = 0;
     for (const cfg of POOL_CHAINS) {
       const ws = wallets.filter(w => !w.nets || w.nets.includes(cfg.network));
