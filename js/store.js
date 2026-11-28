@@ -1,16 +1,22 @@
 // Datos manuales: se leen del archivo data/manual.js (que editas en GitHub). Solo lectura.
-import { INITIAL_SHARES, DUAL_ASSETS, CEX_ASSETS } from './config.js';
+import { INITIAL_SHARES, CEX_ASSETS } from './config.js';
 
 const num = v => (Number.isFinite(+v) ? +v : 0);
+// Nombre de red unificado (así 'bsc' y 'BSC' cuentan como la misma red)
+const netName = v => { const s = String(v || '').trim(); return s.toLowerCase() === 'bsc' ? 'BSC' : s; };
 
 /** Convierte el contenido de data/manual.js en el formato que usa el motor contable */
 export function normalizeManual(m = {}) {
   return {
     cex: Object.fromEntries(CEX_ASSETS.map(a => [a, Math.max(0, num(m.cex?.[a]))])),
-    dualLedger: DUAL_ASSETS.filter(a => num(m.dualLedger?.[a] ?? m.dual?.[a]) > 0).map(a => ({ asset: a, amount: num(m.dualLedger?.[a] ?? m.dual?.[a]), network: 'BSC' })),
-    dualDebtLedger: Math.max(0, num(m.dualDebtLedger ?? m.dualDebtUSDT)),
-    dualBnb: DUAL_ASSETS.filter(a => num(m.dualBnb?.[a]) > 0).map(a => ({ asset: a, amount: num(m.dualBnb[a]), network: 'BSC' })),
-    dualDebtBnb: Math.max(0, num(m.dualDebtBnb)),
+    dualInvestment: (m.dualInvestment || []).filter(x => x && x.symbol && num(x.amount) !== 0).map(x => {
+      const bnb = String(x.wallet || '').trim().toLowerCase() === 'bnb';   // wallet: 'ledger' (Metamask Ledger) o 'bnb' (Metamask BNB)
+      return {
+        symbol: String(x.symbol), amount: num(x.amount), wallet: bnb ? 'bnb' : 'ledger', network: netName(x.network || 'BSC'),
+        custody: ['ledger', 'metamask', 'phantom', 'exchange'].includes(x.custody) ? x.custody : (bnb ? 'metamask' : 'ledger'),
+        where: String(x.where || ''),
+      };
+    }),
     stakingManual: {
       ...(num(m.skyStaking) > 0 ? { SKY: num(m.skyStaking) } : {}),
       ...(num(m.psolStaking) > 0 ? { PSOL: num(m.psolStaking) } : {}),
@@ -25,7 +31,7 @@ export function normalizeManual(m = {}) {
       ...(['colateral', 'deuda', 'pools', 'staking', 'dual', 'libre'].includes(x.category) ? { category: x.category } : {}),
     })),
         openOrders: (m.openOrders || []).filter(x => x && x.symbol && num(x.amount) !== 0).map(x => ({
-      symbol: String(x.symbol), amount: num(x.amount), network: String(x.network || 'CEX'),
+      symbol: String(x.symbol), amount: num(x.amount), network: netName(x.network || 'CEX'),
       custody: ['ledger', 'metamask', 'phantom', 'exchange'].includes(x.custody) ? x.custody : 'exchange',
       where: String(x.where || ''),
     })),
