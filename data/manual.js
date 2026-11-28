@@ -114,6 +114,7 @@ export const MANUAL = {
   ],
   // 6) Entradas de pools (para IL, tiempo y ROI). La clave es el «id» que aparece bajo cada pool en la pestaña Pools.
   //    a0 y a1 = cantidad inicial de cada token (opcional: 0 si no la sabes; sin ellas no se calcula el IL).
+  // Ejemplo: '56:7609656': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0, pair: 'WBNB/USDT', closeDate: '2026-11-20', closeValue: 80.10, c0: 0.09, c1: 3.2 },
   poolEntries: {
     '56:7609656': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0 },
     '56:7609363': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0 },
