@@ -156,13 +156,12 @@ function renderManual(state, view, fund, shares) {
     <div class="space-y-4">
       <div class="card"><h2 class="mb-2 font-semibold">Dual Investment (BSC)</h2>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div><div class="label mb-1 font-medium text-slate-300">Metamask Ledger</div><table class="tbl"><tbody>
-            ${DUAL_ASSETS.map(a => row(a, qty(state.dualLedger.find(p => p.asset === a)?.amount || 0))).join('')}
-            ${row('Deuda USDT', usd(state.dualDebtLedger))}</tbody></table></div>
-          <div><div class="label mb-1 font-medium text-slate-300">Metamask BNB</div><table class="tbl"><tbody>
-            ${DUAL_ASSETS.map(a => row(a, qty(state.dualBnb.find(p => p.asset === a)?.amount || 0))).join('')}
-            ${row('Deuda USDT', usd(state.dualDebtBnb))}</tbody></table></div>
+          ${[['ledger', 'Metamask Ledger'], ['bnb', 'Metamask BNB']].map(([w, name]) => {
+            const list = state.dualInvestment.filter(x => x.wallet === w);
+            return `<div><div class="label mb-1 font-medium text-slate-300">${name}</div>${list.length ? `<table class="tbl"><tbody>${list.map(x => row(`${esc(x.symbol)}${x.where ? ` <span class="label">${esc(x.where)}</span>` : ''}`, qty(x.amount))).join('')}</tbody></table>` : '<p class="label">Sin posiciones.</p>'}</div>`;
+          }).join('')}
         </div>
+        <p class="label mt-2">Suman al patrimonio como Dual Investment. La deuda de Aave en BSC ya se lee on-chain.</p>
       </div>
       <div class="card"><h2 class="mb-2 font-semibold">Activos en órdenes abiertas</h2>
         ${state.openOrders.length ? `<table class="tbl"><tbody>${state.openOrders.map(x => row(`${esc(x.symbol)} <span class="label">${esc(x.where || x.network)} · ${esc(x.custody)}</span>`, qty(x.amount))).join('')}</tbody></table>` : '<p class="label">Sin activos en órdenes abiertas. Añádelos en <code>openOrders</code> de data/manual.js.</p>'}
