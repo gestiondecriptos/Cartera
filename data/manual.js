@@ -99,16 +99,14 @@ export const MANUAL = {
   //    custody: 'ledger' | 'metamask' | 'phantom' | 'exchange'. Para una deuda usa el prefijo variableDebt (ej. 'variableDebtUSDC').
   manualAssets: [
    { network: 'Base', symbol: 'USDC', amount: 0, custody: 'metamask' },
-   { network: 'Base', symbol: 'ETH', amount: 0.00091, custody: 'metamask' },
   ],
   // 8) Activos en órdenes abiertas (no aparecen en ninguna wallet). Una línea por activo.
   //    network: 'CEX' por defecto · custody: 'exchange' por defecto · where: texto libre opcional (ej. 'Binance')
   openOrders: [
-    { symbol: 'USDC', amount: 0, network: 'bsc', custody: 'metamask', where: 'Órdenes para compensar Dual Investment fallido' },
-    { symbol: 'BTCB', amount: 0.000998, network: 'bsc', custody: 'metamask', where: 'Órdenes para compensar Dual Investment fallido' },
-    { symbol: 'BTCB', amount: 0.00127, network: 'bsc', custody: 'metamask', where: 'Órdenes para compensar Dual Investment fallido' },
-    { symbol: 'ETH', amount: 0.044532, network: 'bsc', custody: 'metamask', where: 'Órdenes para compensar Dual Investment fallido' },
-    { symbol: 'BTCB', amount: 0.001, network: 'bsc', custody: 'ledger', where: 'Órdenes para compensar Dual Investment fallido' },
+    { symbol: 'BTCB', amount: 0.000998, network: 'bsc', custody: 'metamask', where: 'Órdenes DI Wallet BNB 70.11USDT deuda' },
+    { symbol: 'BTCB', amount: 0.00127, network: 'bsc', custody: 'metamask', where: 'Órdenes DI Wallet BNB 100 USDT deuda' },
+    { symbol: 'ETH', amount: 0.044532, network: 'bsc', custody: 'metamask', where: 'Órdenes DI Wallet BNB 100 USDT deuda' },
+    { symbol: 'BTCB', amount: 0.001, network: 'bsc', custody: 'ledger', where: 'Órdenes DI Wallet Ledger 71.64 USDT deuda' },
     { symbol: 'USDC', amount: 32.98, network: 'solana', custody: 'phantom', where: 'Órden de compra Solana en Jupiter' },
   ],
   // 6) Entradas de pools (para IL, tiempo y ROI). La clave es el «id» que aparece bajo cada pool en la pestaña Pools.
