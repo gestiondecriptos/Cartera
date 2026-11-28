@@ -5,7 +5,7 @@
 // Si te equivocas, la web muestra un aviso rojo con el error.
 export const MANUAL = {
   // 1) Fondos en exchanges: cantidad de cada activo (EUR en euros)
-  cex: { BTC: 0.03881092, ETH: 0, BNB: 4.00949375, USDC: 514.14, USDT: 0, EUR: 0, NEXO: 243.68, OKB: 2.19 },
+  cex: { BTC: 0.03882023, ETH: 0, BNB: 4.01314444, USDC: 514.14, USDT: 0, EUR: 0, NEXO: 260.03, OKB: 2.19 },
 
   // 2) Dual Investment (red BSC): cantidad de cada activo y deuda en USDT
   dualLedger: { BTCB: 0.00107291, ETH: 0, BNB: 0, USDT: 0 },
