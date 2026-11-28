@@ -1,5 +1,4 @@
 // Configuración central. Aquí se cambian wallets, activos permitidos y constantes.
-export const STORAGE_KEY = 'cripto-dashboard:v1';
 export const INITIAL_SHARES = 0;
 
 export const WALLETS = {
