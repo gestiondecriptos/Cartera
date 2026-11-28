@@ -38,7 +38,14 @@ export function normalizeManual(m = {}) {
     dca: (m.dca || []).map(r => ({ month: String(r.month || ''), buyUsd: num(r.buyUsd), debt: num(r.debt), ltv: num(r.ltv), btc: num(r.btc) })),   // en el orden del archivo: la última fila es la última línea
     poolEntries: Object.fromEntries(Object.entries(m.poolEntries || {})
       .filter(([, e]) => e && e.date && num(e.invested) > 0)
-      .map(([id, e]) => [id, { date: String(e.date), invested: num(e.invested), a0: num(e.a0) > 0 ? num(e.a0) : null, a1: num(e.a1) > 0 ? num(e.a1) : null }])),
+      .map(([id, e]) => [id, {
+        date: String(e.date), invested: num(e.invested), a0: num(e.a0) > 0 ? num(e.a0) : null, a1: num(e.a1) > 0 ? num(e.a1) : null,
+        ini: [num(e.a0), num(e.a1)],                                   // tokens iniciales tal cual (0 = el pool era de un solo lado)
+        pair: String(e.pair || ''),                                    // solo para pools cerrados: «WBNB/USDT»
+        closeDate: e.closeDate ? String(e.closeDate) : '',             // si existe, el pool está cerrado
+        closeValue: e.closeValue != null && e.closeValue !== '' ? num(e.closeValue) : null,
+        fin: [e.c0 != null && e.c0 !== '' ? num(e.c0) : null, e.c1 != null && e.c1 !== '' ? num(e.c1) : null],
+      }])),
   };
 }
 
