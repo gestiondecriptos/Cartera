@@ -100,7 +100,6 @@ export const MANUAL = {
   manualAssets: [
    { network: 'Base', symbol: 'USDC', amount: 0, custody: 'metamask' },
    { network: 'Base', symbol: 'ETH', amount: 0.00091, custody: 'metamask' },
-   { network: 'Solana', symbol: 'USDC', amount: 33, custody: 'phantom' },
   ],
   // 8) Activos en órdenes abiertas (no aparecen en ninguna wallet). Una línea por activo.
   //    network: 'CEX' por defecto · custody: 'exchange' por defecto · where: texto libre opcional (ej. 'Binance')
@@ -110,6 +109,7 @@ export const MANUAL = {
     { symbol: 'BTCB', amount: 0.00127, network: 'bsc', custody: 'metamask', where: 'Órdenes para compensar Dual Investment fallido' },
     { symbol: 'ETH', amount: 0.044532, network: 'bsc', custody: 'metamask', where: 'Órdenes para compensar Dual Investment fallido' },
     { symbol: 'BTCB', amount: 0.001, network: 'bsc', custody: 'ledger', where: 'Órdenes para compensar Dual Investment fallido' },
+    { symbol: 'USDC', amount: 32.98, network: 'solana', custody: 'phantom', where: 'Órden de compra Solana en Jupiter' },
   ],
   // 6) Entradas de pools (para IL, tiempo y ROI). La clave es el «id» que aparece bajo cada pool en la pestaña Pools.
   //    a0 y a1 = cantidad inicial de cada token (opcional: 0 si no la sabes; sin ellas no se calcula el IL).
