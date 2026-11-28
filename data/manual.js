@@ -9,7 +9,7 @@ export const MANUAL = {
 
   // 2) Dual Investment (red BSC): cantidad de cada activo y deuda en USDT
   dualLedger: { BTCB: 0.00107291, ETH: 0, BNB: 0, USDT: 0, where: 'Prueba'  },
-  dualLedger: { BTCB: 0.0001, ETH: 0, BNB: 0, USDT: 0, where: 'Prueba2'  },
+  dualDebtLedger: 0,
   dualBnb: { BTCB: 0.00069912, ETH: 0, BNB: 0, USDT: 0 },
   dualDebtBnb: 0,
 
