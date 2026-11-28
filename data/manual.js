@@ -8,8 +8,8 @@ export const MANUAL = {
   cex: { BTC: 0.03882023, ETH: 0, BNB: 4.01314444, USDC: 514.14, USDT: 0, EUR: 0, NEXO: 260.03, OKB: 2.19 },
 
   // 2) Dual Investment (red BSC): cantidad de cada activo y deuda en USDT
-  dualLedger: { BTCB: 0.00107291, ETH: 0, BNB: 0, USDT: 0 },
-  dualDebtLedger: 0,
+  dualLedger: { BTCB: 0.00107291, ETH: 0, BNB: 0, USDT: 0, where: 'Prueba'  },
+  dualLedger: { BTCB: 0.0001, ETH: 0, BNB: 0, USDT: 0, where: 'Prueba2'  },
   dualBnb: { BTCB: 0.00069912, ETH: 0, BNB: 0, USDT: 0 },
   dualDebtBnb: 0,
 
