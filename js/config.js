@@ -57,6 +57,7 @@ export const CHAINS = {
         { name: 'Ethereum', native: 'ETH', api: 'https://eth.blockscout.com', moralis: 'eth', rpc: 'https://ethereum-rpc.publicnode.com',
       tokens: {
         '0xA700b4eB416Be35b2911fd5Dee80678ff64fF6C9': ['AAAVE', 18],
+        '0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9': ['AAVE', 18],
         '0x5E8C8A7243651DB1384C0dDfDbE39761E8e7E51a': ['ALINK', 18],
         '0x4d5F47FA6A74757f35C14fD3a6Ef8E3C9BC514E8': ['AWETH', 18],
         '0xB62132e35a6c13ee1EE0f84dC5d40bad8d815206': ['NEXO', 18],
@@ -79,6 +80,8 @@ export const CHAINS = {
         '0x078f358208685046a11C85e8ad32895DED33A249': ['aArbWBTC', 8],
         '0x5979D7b546E38E414F7E9822514be443A4800529': ['wstETH', 8],
         '0x513c7E3a9c69cA3e22550eF58AC1C0088e918FFf': ['aArbwstETH', 8],
+        '0xba5DdD1f9d7F570dc94a51479a000E3BCE967196': ['AAVE', 18],
+        '0xf97f4df75117a78c1A5a0DBb814Af92458539FB4': ['LINK', 18],
         
       } },
     { name: 'Unichain', native: 'ETH', api: 'https://unichain.blockscout.com', rpc: 'https://mainnet.unichain.org',
