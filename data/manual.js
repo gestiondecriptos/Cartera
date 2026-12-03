@@ -117,11 +117,11 @@ export const MANUAL = {
   //    a0 y a1 = cantidad inicial de cada token (opcional: 0 si no la sabes; sin ellas no se calcula el IL).
   // Ejemplo: '56:7609656': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0, pair: 'WBNB/USDT', closeDate: '2026-11-20', closeValue: 80.10, c0: 0.09, c1: 3.2 },
   poolEntries: {
+    '56:7790596': { date: '2026-11-11', invested: 34.39, a0: 0.13, a1: 0.05, pair: 'USDT/BNB', closeDate: '2026-12-03', closeValue: 25.45, c0: 0, c1: 0.05019199 },
+    '56:7535666': { date: '2026-09-22', invested: 41, a0: 10, a1: 16, pair: 'USDT/CAKE', closeDate: '2026-12-03', closeValue: 35, c0: 0.02, c1: 18.20 },
     '56:7609656': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0 },
     '56:7609363': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0 },
     '56:7790577': { date: '2026-11-11', invested: 39.69, a0: 0.002622, a1: 0.05 },
-    '56:7790596': { date: '2026-11-11', invested: 34.39, a0: 0.13, a1: 0.05, pair: 'USDT/BNB', closeDate: '2026-12-03', closeValue: 25.45, c0: 0, c1: 0.05019199 },
-    '56:7535666': { date: '2026-09-22', invested: 41, a0: 10, a1: 16 },
     '56:7487589': { date: '2026-08-19', invested: 38.42, a0: 0, a1: 0.050334 },
   },
 }
