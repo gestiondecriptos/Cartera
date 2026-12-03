@@ -5,7 +5,7 @@
 // Si te equivocas, la web muestra un aviso rojo con el error.
 export const MANUAL = {
   // 1) Fondos en exchanges: cantidad de cada activo (EUR en euros)
-  cex: { BTC: 0.03882023, ETH: 0, BNB: 4.01314444, USDC: 514.14, USDT: 0, EUR: 0, NEXO: 260.03, OKB: 2.19 },
+  cex: { BTC: 0.03882023, ETH: 0, BNB: 4.01314444, USDC: 0, USDT: 0, EUR: 0, NEXO: 260.03, OKB: 2.19 },
 
     // 2) Dual Investment (red BSC). Una línea por activo.
   //    wallet: 'ledger' (Metamask Ledger) o 'bnb' (Metamask BNB) · where: texto libre opcional
@@ -97,11 +97,13 @@ export const MANUAL = {
     { month: '2026-11', buyUsd: 73.30, debt: 527.35, btc: 0.02443180 },
     { month: '2026-11', buyUsd: 68.50, debt: 595.85, btc: 0.02543180 },
     { month: '2026-11', buyUsd: 64.27, debt: 660.12, btc: 0.02643180 },
+    { month: '2026-12', buyUsd: 54.80, debt: 714.19, btc: 0.02743380 },
   ],
   // 7) Activos manuales en otras redes o sitios (p. ej. Base): una línea por activo.
   //    custody: 'ledger' | 'metamask' | 'phantom' | 'exchange'. Para una deuda usa el prefijo variableDebt (ej. 'variableDebtUSDC').
   manualAssets: [
    { network: 'Base', symbol: 'USDC', amount: 0, custody: 'metamask' },
+   { network: 'Solana', symbol: 'SOL', amount: 0.51818, custody: 'phantom' },
   ],
   // 8) Activos en órdenes abiertas (no aparecen en ninguna wallet). Una línea por activo.
   //    network: 'CEX' por defecto · custody: 'exchange' por defecto · where: texto libre opcional (ej. 'Binance')
@@ -110,7 +112,6 @@ export const MANUAL = {
     { symbol: 'BTCB', amount: 0.00127, network: 'bsc', custody: 'metamask', where: 'Órdenes DI Wallet BNB 100 USDT deuda' },
     { symbol: 'ETH', amount: 0.044532, network: 'bsc', custody: 'metamask', where: 'Órdenes DI Wallet BNB 100 USDT deuda' },
     { symbol: 'BTCB', amount: 0.001, network: 'bsc', custody: 'ledger', where: 'Órdenes DI Wallet Ledger 71.64 USDT deuda' },
-    { symbol: 'USDC', amount: 32.98, network: 'solana', custody: 'phantom', where: 'Órden de compra Solana en Jupiter' },
   ],
   // 6) Entradas de pools (para IL, tiempo y ROI). La clave es el «id» que aparece bajo cada pool en la pestaña Pools.
   //    a0 y a1 = cantidad inicial de cada token (opcional: 0 si no la sabes; sin ellas no se calcula el IL).
