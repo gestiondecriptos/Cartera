@@ -44,7 +44,7 @@ export const COINGECKO_IDS = {
   ATOM: 'cosmos', USDC: 'usd-coin', USDT: 'tether', SYRUP: 'syrup', PENDLE: 'pendle',
   CAKE: 'pancakeswap-token', WBTC: 'wrapped-bitcoin', BTCB: 'binance-bitcoin',
   cbBTC: 'coinbase-wrapped-btc', wstETH: 'wrapped-steth', XAUT: 'tether-gold',
-  EURC: 'euro-coin', PSOL: 'phantom-staked-sol', ARB: 'arbitrum',
+  EURC: 'euro-coin', PSOL: 'phantom-staked-sol', ARB: 'arbitrum', UNI: 'uniswap',
 };
 
 // Posiciones de pools de liquidez (Uniswap, PancakeSwap, Aerodrome…) de cada dirección EVM
