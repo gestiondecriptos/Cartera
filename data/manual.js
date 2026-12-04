@@ -115,7 +115,7 @@ export const MANUAL = {
   ],
   // 6) Entradas de pools (para IL, tiempo y ROI). La clave es el «id» que aparece bajo cada pool en la pestaña Pools.
   //    a0 y a1 = cantidad inicial de cada token (opcional: 0 si no la sabes; sin ellas no se calcula el IL).
-  // Ejemplo: '56:7609656': { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0, pair: 'WBNB/USDT', closeDate: '2026-11-20', closeValue: 80.10, c0: 0.09, c1: 3.2 },
+  // Ejemplo: '56:7609656'(56 es la chain para BSC, en Unichain es 130 y en Arbitrum 42161): { date: '2026-10-02', invested: 77.36, a0: 0.1, a1: 0, pair: 'WBNB/USDT', closeDate: '2026-11-20', closeValue: 80.10, c0: 0.09, c1: 3.2 },
   poolEntries: {
     '56:7790596': { date: '2026-11-11', invested: 34.39, a0: 0.13, a1: 0.05, pair: 'USDT/BNB', closeDate: '2026-12-03', closeValue: 25.45, c0: 0, c1: 0.05019199 },
     '56:7535666': { date: '2026-09-22', invested: 41, a0: 10, a1: 16, pair: 'USDT/CAKE', closeDate: '2026-12-03', closeValue: 35, c0: 0.02, c1: 18.20 },
@@ -126,6 +126,6 @@ export const MANUAL = {
     '56:7863335': { date: '2026-12-03', invested: 26.00, a0: 0.27, a1: 18, pair: 'USDT/CAKE' },
     '56:7863377': { date: '2026-12-03', invested: 25.35, a0: 0, a1: 0.05, pair: 'USDT/BNB' },
     '56:7863443': { date: '2026-12-03', invested: 29.93, a0: 0.00016364, a1: 0.0587, pair: 'ETH/BNB' },
-   // '56:2980024': { date: '2026-12-04', invested: 36.73, a0: 4, a1: 0.03534570, pair: 'UNI/BNB' },  
+    '56:2980024': { date: '2026-12-04', invested: 36.73, a0: 4, a1: 0.03534570, pair: 'UNI/BNB' },  
   },
 }
