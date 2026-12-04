@@ -8,6 +8,8 @@ const POOL_CHAINS = [
   { chainId: 56, network: 'BSC', protocol: 'pancakeswap-v3', rpc: CHAINS.bsc.rpc,
     npm: '0x46A15B0b27311cedF172AB29E4f4766fbE7F4364',    // NonfungiblePositionManager de Pancake V3
     farm: '0x556B9306565093C855AEA9AE92A594704c2Cd59e' },  // MasterChef V3 (custodia los NFT en farming)
+  { chainId: 56, network: 'BSC', protocol: 'uniswap-v3', rpc: CHAINS.bsc.rpc,
+    npm: '0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613' },    // NonfungiblePositionManager de Uniswap v3 en BSC (sin farm)
   { chainId: 130, network: 'Unichain', protocol: 'uniswap-v3', rpc: 'https://mainnet.unichain.org',
     npm: '0x943e6e07a7E8E791dAFC44083e54041D743C46E9' },    // NonfungiblePositionManager de Uniswap v3 (sin farm)
 ];
