@@ -108,7 +108,8 @@ export const CHAINS = {
       '0xf8bb2be50647447fb355e3a77b81be4db64107cd': 'variableDebtBnbUSDT',
       '0x0e76414d433ddfe8004d2a7505d218874875a996': 'variableDebtBnbWBNB',
       '0x7b1e82f4f542fbb25d64c5523fe3e44abe4f2702': 'variableDebtBnbBTCB',
-      '0xcDBBEd5606d9c5C98eEedd67933991dC17F0c68d': 'variableDebtBnbUSDC'
+      '0xcDBBEd5606d9c5C98eEedd67933991dC17F0c68d': 'variableDebtBnbUSDC',
+      '0xBf5140A22578168FD562DCcF235E5D43A02ce9B1': 'UNI',
     },
   },
   tronApi: 'https://api.trongrid.io',
