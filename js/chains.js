@@ -210,7 +210,78 @@ export async function loadChains(onPart) {
   return snap();
 }
 
-/** Lista los tokens que hay en tus wallets EVM (Blockscout) y genera el bloque «tokens» para pegar en cada red de config.js */
+/* ---- Descubrir tokens de BSC: no hay explorador gratuito sin clave, así que se lee on-chain (RPC público) ---- */
+// Tokens conocidos en BSC (se comprueba su símbolo on-chain; si una dirección no cuadra, simplemente se ignora)
+const BSC_KNOWN = [
+  '0xBf5140A22578168FD562DCcF235E5D43A02ce9B1',   // UNI
+  '0xF8A0BF9cF54Bb92F17374d9e9A321E6a111a51bD',   // LINK
+  '0x0Eb3a705fc54725037CC9e008bDede697f62F335',   // ATOM
+  '0x570A5D26f7765Ecb712C0924E4De545B89fD43dF',   // SOL
+  '0xfb6115445Bff7b52FeB98650C87f44907E58f802',   // AAVE
+  '0xb3Ed0A426155B79B898849803E3B36552f7ED507',   // PENDLE
+];
+const utf8 = hex => { let t = ''; for (let i = 0; i < hex.length; i += 2) { const c = parseInt(hex.slice(i, i + 2), 16); if (c) t += String.fromCharCode(c); } return t; };
+const abiStr = h => {   // string ABI dinámico o bytes32
+  if (!h || h === '0x') return '';
+  const x = h.slice(2);
+  if (x.length >= 192 && BigInt('0x' + x.slice(0, 64)) === 32n) return utf8(x.slice(128, 128 + Number(BigInt('0x' + x.slice(64, 128))) * 2));
+  return utf8(x);
+};
+const padAddr = a => a.replace(/^0x/, '').toLowerCase().padStart(64, '0');
+async function rpcChunks(url, reqs) {   // lotes de 30 lecturas para no pasarse del límite del RPC público
+  const out = [];
+  for (let i = 0; i < reqs.length; i += 30) out.push(...await rpcMany(url, reqs.slice(i, i + 30)));
+  return out;
+}
+
+async function discoverBsc(failed) {
+  const rpc = CHAINS.bsc.rpc, call = (to, data) => ({ method: 'eth_call', params: [{ to, data }, 'latest'] });
+  const wallets = WALLETS.evm.filter(w => !w.nets || w.nets.includes('BSC'));
+  if (!wallets.length) return '';
+  const inConfig = new Map(Object.keys(CHAINS.bsc.tokens).map(a => [a.toLowerCase(), a]));
+  const cand = new Map(inConfig);
+  BSC_KNOWN.forEach(a => cand.set(a.toLowerCase(), a.toLowerCase()));
+
+  // Aave: el Pool se lee de tu propio aToken; de ahí salen todas las reservas y, de cada una, su aToken y su deuda variable
+  try {
+    const aTok = [...inConfig.values()].find(a => /^aBnb/i.test(CHAINS.bsc.tokens[a]));
+    if (aTok) {
+      const [p] = await rpcMany(rpc, [call(aTok, '0x7535d246')]);                      // POOL()
+      if (!p || p.length < 66) throw new Error('no se pudo leer el Pool de Aave');
+      const pool = '0x' + p.slice(-40);
+      const [l] = await rpcMany(rpc, [call(pool, '0xd1946dbc')]);                      // getReservesList()
+      const w = l ? l.slice(2).match(/.{64}/g) || [] : [];
+      const assets = w.slice(2, 2 + Number(BigInt('0x' + (w[1] || '0')))).map(x => '0x' + x.slice(24));
+      if (!assets.length) throw new Error('Aave no devolvió reservas');
+      const rd = await rpcChunks(rpc, assets.map(a => call(pool, '0x35ea6a75' + padAddr(a))));   // getReserveData(asset)
+      rd.forEach(h => {
+        const ww = h ? h.slice(2).match(/.{64}/g) || [] : [];
+        for (const k of [8, 10]) if (ww[k]) { const a = ('0x' + ww[k].slice(24)).toLowerCase(); if (!cand.has(a)) cand.set(a, a); }   // aToken (8) y deuda variable (10)
+      });
+    }
+  } catch (e) { failed.push(`BSC Aave (${why(e)})`); }
+
+  const list = [...cand.keys()], n = list.length;
+  const r = await rpcChunks(rpc, [
+    ...list.flatMap(t => [call(t, '0x95d89b41'), call(t, '0x313ce567')]),                          // symbol(), decimals()
+    ...wallets.flatMap(w => list.map(t => call(t, '0x70a08231' + padAddr(w.address)))),             // balanceOf(wallet)
+  ]);
+  const rows = [];
+  list.forEach((t, i) => {
+    const sym = abiStr(r[2 * i]), dec = r[2 * i + 1] ? Number(BigInt(r[2 * i + 1])) : 18;
+    if (!sym || !known(sym)) return;
+    const held = wallets.map((w, j) => ({ w, amt: hexToNum(r[2 * n + j * n + i], dec) })).filter(x => x.amt > 0);
+    const mine = inConfig.has(t);
+    if (!held.length && !mine) return;                                // nuevo y sin saldo: no interesa
+    if (dec !== 18) { failed.push(`BSC ${sym}: ${dec} decimales (el lector de BSC asume 18), omitido`); return; }
+    rows.push({ addr: cand.get(t), sym, mine, note: held.length ? held.map(x => `${+x.amt.toFixed(6)} · ${short(x.w.address)}`).join(' + ') : 'sin saldo ahora' });
+  });
+  if (!rows.length) return '';
+  return `// BSC: sustituye el bloque «tokens» de CHAINS.bsc (config.js) por este (incluye los que ya tenías; «NUEVO» = no estaba en config.js)\ntokens: {\n` +
+    rows.sort((x, y) => x.sym.localeCompare(y.sym)).map(x => `  '${x.addr}': '${x.sym}',   // ${x.note}${x.mine ? '' : ' · NUEVO'}`).join('\n') + '\n},';
+}
+
+/** Lista los tokens que hay en tus wallets EVM (Blockscout; en BSC, lectura on-chain) y genera el bloque «tokens» para pegar en config.js */
 export async function discoverEvmTokens() {
   const units = WALLETS.evm.flatMap(w => CHAINS.evm.filter(net => net.api && (!w.nets || w.nets.includes(net.name))).map(net => ({ w, net })));
   const byNet = {}, failed = [];
@@ -231,5 +302,8 @@ export async function discoverEvmTokens() {
   }));
   const text = Object.entries(byNet).map(([name, toks]) => `// ${name}: pega esto dentro de la entrada de ${name} en CHAINS.evm (config.js)\ntokens: {\n` +
     Object.entries(toks).sort((x, y) => x[1].symbol.localeCompare(y[1].symbol)).map(([a, t]) => `  '${a}': ['${t.symbol}', ${t.dec}],   // ${+t.amt.toFixed(6)} ${t.symbol} · ${t.wallet}`).join('\n') + '\n},').join('\n\n');
-  return { text: text || '(no se encontró ningún token reconocido)', failed };
+  let bscText = '';
+  try { bscText = await discoverBsc(failed); } catch (e) { failed.push(`BSC (${why(e)})`); }
+  const all = [text, bscText].filter(Boolean).join('\n\n');
+  return { text: all || '(no se encontró ningún token reconocido)', failed };
 }
