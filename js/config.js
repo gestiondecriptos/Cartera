@@ -7,6 +7,7 @@ export const WALLETS = {
     'bc1q9c9zv6pf4f3gtg3rd4nhdvw5ea5gl6yzztz0gv',
     'bc1qvd9ct07qwdcvshcgscplxm68q6aa5lrzdrssev',
     'bc1qg5egrcugj5lsyhztptus27z942fjvm02edpz2m',
+    'bc1q72jsmfsv2lnrsw88wy4n6a5fcvpdfmwe3y9gks',
   ],
   evm: [
    { address: '0xB9394692294C000d88d3Bc131c6Bef7B1f9286f2', custody: 'ledger', nets: ['Ethereum', 'Arbitrum', 'Unichain', 'BSC'], hyperliquid: true, pools: true },
