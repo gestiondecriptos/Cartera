@@ -11,7 +11,9 @@ export const WALLETS = {
   ],
   evm: [
    { address: '0xB9394692294C000d88d3Bc131c6Bef7B1f9286f2', custody: 'ledger', nets: ['Ethereum', 'Arbitrum', 'Unichain', 'BSC'], hyperliquid: true, pools: true },
-    { address: '0x34bC9ceBA589CDBD67bC26932a334cC6c263890f', custody: 'metamask', nets: ['BSC'] },
+   { address: '0x34bC9ceBA589CDBD67bC26932a334cC6c263890f', custody: 'metamask', nets: ['BSC'] },
+   { address: '0x6C20c216524a908580D85a403D9B09BFB2004c9a', custody: 'ledger', nets: ['Ethereum', 'Arbitrum', 'Unichain', 'BSC'], hyperliquid: true, pools: true },
+    
   ],
   tron: ['TPR5czP8415hYSBoc8bQ1zYctXLbcfBX31'],
   cosmos: ['cosmos1h2zm4974mmg74839p3syukpz4cxl00v030g6mw'],
