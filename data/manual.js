@@ -126,6 +126,7 @@ export const MANUAL = {
     '56:7863335': { date: '2026-12-03', invested: 26.00, a0: 18, a1: 0.27, pair: 'CAKE/USDT' },
     '56:7863377': { date: '2026-12-03', invested: 25.35, a0: 0, a1: 0.05, pair: 'USDT/BNB' },
     '56:7863443': { date: '2026-12-03', invested: 29.93, a0: 0.00016364, a1: 0.0587, pair: 'ETH/BNB' },
-    '56:2980024': { date: '2026-12-04', invested: 36.73, a0: 0.03534570, a1: 4, pair: 'BNB/UNI' },  
+    '56:2980024': { date: '2026-12-04', invested: 36.73, a0: 0.03534570, a1: 4, pair: 'BNB/UNI' },
+    '56:7901835': { date: '2026-12-15', invested: 254.27, a0: 0.072, a1: 0.00327478, pair: 'ETH/BTCB' },
   },
 }
